@@ -1,0 +1,19 @@
+Kontrolný bod č. 1
+index.html2. Záleží – webové servery rozlišujú veľké a malé písmená, vždy použijú malé písmená. 
+Obyčajný text / nudný dokument – ​​pretože CSS ešte nebolo pripojené.
+<header>= záhlavie stránok s názvom/logom; <nav>= navigačné menu s odkazmi
+Kontrolný bod č. 2
+1. Pretože HTML súbor hľadá odkaz style.css 
+ Layout sa automaticky prispôsobuje mobilom aj desktopu. 
+CSS Grid (použiteľný v main)
+Kontrolný bod č. 3
+B) Štruktúra a obsahCSS
+C) Prezentácia a štýlJavaScript
+A) Správanie a interaktivita
+Otázka 2: 
+script.js
+Kontrolný bod č. 4
+Local Site – súbory na tvojom počítači
+Remote Site – súbory na serveri2. 
+False – ťaháš z ľavého (local) do pravého (remote)
+Pretože index.html odkazuje na style.css relatívnu script.js cestu – musia byť v rovnakom priečinku
