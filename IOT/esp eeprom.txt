@@ -1,0 +1,31 @@
+#include <EEPROM.h>
+
+void setup() 
+{
+  pinMode(23, INPUT_PULLUP);
+
+  Serial.begin(9600);
+
+  EEPROM.begin(200);
+  
+  if(digitalRead(7) == LOW)
+  {
+    Serial.print("Zadaj text do 199 znakov:");
+
+    while(!Serial.available()); // cakanie na data
+    String sprava= Serial.readStringUntil('\n');
+
+    Serial.println("Zapisujem...");
+    EEPROM.writeString(0,sprava);
+    EEPROM.commit(); // NUTNÉ na ESP32 dopisovat!!!
+  }
+}
+
+void loop() 
+{
+  Serial.println("Vypis dat z pamati na adrese 0:");
+  String tmp = EEPROM.readString(0);
+  Serial.println(tmp);
+
+  delay(2000);
+}
