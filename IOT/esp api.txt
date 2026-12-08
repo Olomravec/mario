@@ -1,0 +1,63 @@
+#include <WiFi.h>
+
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+
+void setup() 
+{
+  Serial.begin(115200);
+  
+  WiFi.begin("Wokwi-GUEST", "");
+  while(WiFi.status() != WL_CONNECTED)
+  {
+    Serial.print(".");
+    delay(250);
+  }Serial.println("\nESP pripojene!"); 
+}
+
+void loop() 
+{
+  if (WiFi.status() == WL_CONNECTED) 
+  {
+    HTTPClient http;
+    
+    http.begin("https://open-meteo.com/v1/forecast?latitude=49.30&longitude=18.78&current_weather=true");
+    
+
+    int httpCode = http.GET(); // Odoslanie GET požiadavky
+
+    if (httpCode > 0) 
+    {
+      String payload = http.getString(); // ziskanie JSON
+      
+      JsonDocument doc;
+      DeserializationError error = deserializeJson(doc, payload);
+
+      if (!error) 
+      {
+        float teplota = doc["current_weather"]["temperature"];
+        float vietor = doc["current_weather"]["windspeed"];
+
+        Serial.print("Aktualna teplota: ");
+        Serial.print(teplota);
+        Serial.println(" °C");
+
+        Serial.print("Rychlost vetra: ");
+        Serial.print(vietor);
+        Serial.println(" km/h");
+      } 
+      else 
+      {
+        Serial.println("Chyba pri spracovani JSON.");
+      }
+    } 
+    else 
+    {
+      Serial.print("Chyba HTTP poziadavky: ");
+      Serial.println(httpCode);
+    }
+
+    http.end(); // Ukončenie spojenia
+  }
+  delay(5000);
+}
