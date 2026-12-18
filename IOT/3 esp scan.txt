@@ -1,0 +1,23 @@
+#include <WiFi.h>
+
+void setup() 
+{
+  WiFi.mode(WIFI_STA);
+  Serial.begin(9600);
+
+  int kolko = WiFi.scanNetworks();
+  Serial.println("Skenovanie dokoncene (" + String(kolko) + ")");
+  
+    for (int i = 0; i < kolko; ++i) 
+    {
+      Serial.print(WiFi.SSID(i));
+      Serial.println((WiFi.encryptionType(i) == WIFI_AUTH_OPEN) ? "" : "*");
+      delay(10);
+    }
+
+    Serial.println("KONIEC");
+}
+
+void loop() 
+{
+}

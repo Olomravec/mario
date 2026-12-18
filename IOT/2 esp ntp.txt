@@ -1,0 +1,30 @@
+#include <WiFi.h>
+
+struct tm cas;
+
+void setup() 
+{
+  Serial.begin(115200);
+  
+  WiFi.begin("Wokwi-GUEST", "");
+  while(WiFi.status() != WL_CONNECTED)
+  {
+    Serial.print(".");
+    delay(250);
+  }
+
+  configTime(3600,0,"pool.ntp.org");
+}
+
+void loop() 
+{
+    while( ! getLocalTime(&cas))
+    {
+      Serial.println("Ziskavam cas...");
+      delay(100);
+    }
+    
+    Serial.println(&cas, "%Y-%m-%d %H:%M:%S");
+    Serial.println(cas.tm_hour);
+    Serial.println("******");
+}
