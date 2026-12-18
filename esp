@@ -1,0 +1,105 @@
+
+#include <WiFi.h>
+
+WiFiServer server(80);
+
+String outputState = "off";
+
+void setup()
+{
+  Serial.begin(115200);
+
+  pinMode(4, OUTPUT);
+  digitalWrite(4, LOW);
+  pinMode(32,INPUT_PULLUP);
+  WiFi.begin("soc2019", "socka2019");
+
+  Serial.print("Pripajam sa na WiFi");
+
+  while (WiFi.status() != WL_CONNECTED)
+  {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi pripojena!");
+
+  Serial.print("IP adresa: ");
+  Serial.println(WiFi.localIP());
+
+  server.begin();
+  Serial.println("Webserver spusteny!");
+}
+
+void loop()
+{
+  WiFiClient client = server.available();
+
+  if (client)
+  {
+    Serial.println("Novy klient!");
+
+    // Nacitanie prveho riadku HTTP poziadavky
+    String request = client.readStringUntil('\r');
+    client.readStringUntil('\n');
+
+    Serial.println(request);
+    int a = analogRead(34);
+    // Precitanie zvysnych HTTP hlaviciek
+    while (client.connected())
+    {
+      String line = client.readStringUntil('\n');
+
+      if (line == "\r" || line.length() == 0)
+      {
+        break;
+      }
+    }
+
+    // Ovladanie GPIO 2
+    if (request.indexOf("GET /2/on") >= 0)
+    {
+      outputState = "on";
+      digitalWrite(4, HIGH);
+      Serial.println("GPIO 2 zapnute");
+    }
+    else if (request.indexOf("GET /2/off") >= 0)
+    {
+      outputState = "off";
+      digitalWrite(4, LOW);
+      Serial.println("GPIO 2 vypnute");
+    }
+
+    // Odoslanie HTTP odpovede
+    client.println("HTTP/1.1 200 OK");
+    client.println("Content-type: text/html; charset=UTF-8");
+    client.println("Connection: close");
+    client.println();
+
+    client.println("<!DOCTYPE html>");
+    client.println("<html>");
+    client.println("<head>");
+    client.println("<meta name='viewport' content='width=device-width, initial-scale=1'>");
+    client.println("<title>ESP32 Web Server</title>");
+    client.println("</head>");
+
+    client.println("<body>");
+    client.println("<h1>ESP32 Web Server</h1>");
+    client.println(a);
+    client.print("<h2>GPIO 2 - State: ");
+    client.print(outputState);
+    client.println("</h2>");
+
+    client.println("<a href='/2/on'><button>ON</button></a>");
+    client.println("<a href='/2/off'><button>OFF</button></a>");
+
+    client.println("</body>");
+    client.println("</html>");
+
+    delay(1);
+    client.stop();
+
+    Serial.println("Klient odpojeny.");
+  }
+}
